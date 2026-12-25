@@ -34,7 +34,7 @@ mensajes ficticios). No hay que ejecutar ningún SQL a mano.
 ### 2. Backend (`backend`)
 
 1. **New Service** → **App** → nombre `backend`.
-2. **Source**: GitHub → `pabloroche/crm-juridico-ia`, rama `main`.
+2. **Source**: GitHub → `pabloroche/lexia`, rama `main`.
    - **Build Path**: `/backend`
    - Builder: **Dockerfile** (el `Dockerfile` dentro de `backend/`).
 3. **Environment** (pega esto y sustituye los dos valores marcados):
@@ -58,7 +58,7 @@ mensajes ficticios). No hay que ejecutar ningún SQL a mano.
 ### 3. Frontend (`frontend`)
 
 1. **New Service** → **App** → nombre `frontend`.
-2. **Source**: GitHub → `pabloroche/crm-juridico-ia`, rama `main`.
+2. **Source**: GitHub → `pabloroche/lexia`, rama `main`.
    - **Build Path**: `/frontend`
    - Builder: **Dockerfile** (el `Dockerfile` dentro de `frontend/`).
 3. **Environment**:
@@ -85,7 +85,7 @@ mensajes ficticios). No hay que ejecutar ningún SQL a mano.
 El `Dockerfile` de la raíz compila el frontend y el backend lo sirve junto a
 la API. Sin `DATABASE_URL` usa SQLite en el volumen.
 
-1. **App** nueva → GitHub `pabloroche/crm-juridico-ia`, rama `main`,
+1. **App** nueva → GitHub `pabloroche/lexia`, rama `main`,
    Build Path `/`, builder Dockerfile.
 2. Dominio → **Port 3001**, HTTPS activado.
 3. Environment: `JWT_SECRET=<cadena larga aleatoria>`

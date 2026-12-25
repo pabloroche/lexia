@@ -25,7 +25,7 @@ Aplicación de gestión para despachos de abogados, construida para la prueba de
 ## Arquitectura
 
 ```
-crm-juridico-ia/
+lexia/
 ├── frontend/   React 18 + Vite, CSS propio (sin framework de utilidades), lucide-react
 │   ├── src/App.jsx        shell, login, búsqueda global ⌘K
 │   ├── src/views1.jsx     panel, clientes y ficha de cliente
