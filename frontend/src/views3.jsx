@@ -7,7 +7,7 @@ import {
   aiHeaders, download, get, getAnonymize, getGeminiKey, post, put, setAnonymize, setGeminiKey,
 } from './api.js';
 import {
-  Avatar, Badge, Empty, Field, INVOICE_STATUS, Loading, MiniMarkdown, PRIORITY,
+  Avatar, Badge, DateInput, Empty, Field, INVOICE_STATUS, Loading, MiniMarkdown, PRIORITY, Select,
   dueLabel, dueTone, fmtDate, fmtDateTime, fmtEUR, fmtEUR2,
 } from './ui.jsx';
 import { DeadlineForm, InvoiceForm, TaskForm } from './forms.jsx';
@@ -129,15 +129,15 @@ export function CalculatorView({ go, toast }) {
       <div className="two-col">
         <section className="card">
           <form onSubmit={calculate} className="form-grid">
-            <Field label="Fecha de notificación"><input type="date" required value={form.notification_date} onChange={set('notification_date')} /></Field>
+            <Field label="Fecha de notificación"><DateInput  required value={form.notification_date} onChange={set('notification_date')} /></Field>
             <Field label="Plazo (días hábiles)"><input type="number" min="1" max="365" required value={form.days} onChange={set('days')} /></Field>
             <Field label="Orden" span>
-              <select value={form.jurisdiction} onChange={set('jurisdiction')}>
+              <Select value={form.jurisdiction} onChange={set('jurisdiction')}>
                 <option value="civil">Civil (LEC)</option>
                 <option value="social">Social (LRJS)</option>
                 <option value="contencioso">Contencioso-administrativo (LJCA)</option>
                 <option value="administrativo">Administrativo (Ley 39/2015)</option>
-              </select>
+              </Select>
             </Field>
             <label className="check-field field-span">
               <input type="checkbox" checked={form.urgent} onChange={set('urgent')} />
@@ -156,9 +156,9 @@ export function CalculatorView({ go, toast }) {
               </ul>
               <div className="form-grid" style={{ marginTop: 14 }}>
                 <Field label="Guardarlo en el expediente" span>
-                  <select value={caseId} onChange={(e) => setCaseId(e.target.value)}>
+                  <Select value={caseId} onChange={(e) => setCaseId(e.target.value)}>
                     {cases.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
-                  </select>
+                  </Select>
                 </Field>
                 <Field label="Nombre del plazo" span>
                   <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ej.: Contestar la demanda" />
@@ -293,7 +293,7 @@ export function Messages({ initialClientId, go, toast }) {
         message: `Redacta un correo breve y claro para ${client?.name || 'el cliente'} contándole en qué punto está su asunto y cuál es el siguiente paso. Solo el texto del correo.`,
         anonymize: getAnonymize(),
       }, aiHeaders());
-      setBody(r.reply.replace(/\*\*/g, ''));
+      setBody(r.reply.replace(/\*\*/g, '').replace(/^Aquí tienes un borrador[^:]*:\s*/i, '').replace(/^---+\s*/, '').trim());
       toast('Borrador de la IA listo para revisar. No se envía nada sin tu clic.');
     } catch (err) { toast(err.message); } finally { setDrafting(false); }
   }
@@ -323,16 +323,25 @@ export function Messages({ initialClientId, go, toast }) {
             ))}
           </div>
           <form onSubmit={send} className="composer">
-            <select value={channel} onChange={(e) => setChannel(e.target.value)} aria-label="Canal">
-              <option value="correo">Correo</option>
-              <option value="whatsapp">WhatsApp</option>
-              <option value="portal">Portal</option>
-            </select>
-            <textarea rows={2} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Escribe la respuesta… o pide un borrador a la IA." />
-            <button type="button" className="btn btn-ghost" onClick={aiDraft} disabled={drafting}>
-              <Sparkles size={15} /> {drafting ? 'Redactando…' : 'Borrador IA'}
-            </button>
-            <button className="btn btn-primary"><Send size={15} /> Enviar</button>
+            <div className="composer-bar">
+              <div className="segmented" role="group" aria-label="Canal">
+                {[['correo', 'Correo'], ['whatsapp', 'WhatsApp'], ['portal', 'Portal']].map(([v, label]) => (
+                  <button type="button" key={v} className={channel === v ? 'active' : ''} onClick={() => setChannel(v)}>{label}</button>
+                ))}
+              </div>
+              <span className="composer-hint">Se registra en la ficha del cliente</span>
+            </div>
+            <textarea
+              rows={Math.min(9, Math.max(3, body.split('\n').length + 1))}
+              value={body} onChange={(e) => setBody(e.target.value)}
+              placeholder="Escribe la respuesta… o pide un borrador a la IA y revísalo aquí."
+            />
+            <div className="composer-actions">
+              <button type="button" className="btn btn-ghost" onClick={aiDraft} disabled={drafting}>
+                <Sparkles size={15} /> {drafting ? 'Redactando…' : 'Borrador IA'}
+              </button>
+              <button className="btn btn-primary" disabled={!body.trim()}><Send size={15} /> Enviar por {channel === 'correo' ? 'correo' : channel === 'whatsapp' ? 'WhatsApp' : 'el portal'}</button>
+            </div>
           </form>
           <p className="muted small">En esta demo el envío queda registrado en la ficha; en producción saldría desde tu correo o tu WhatsApp.</p>
         </section>
@@ -423,10 +432,10 @@ export function Assistant({ go, toast, preset }) {
         <section className="card chat-card">
           <div className="chat-context">
             <label>Contexto:
-              <select value={caseId} onChange={(e) => setCaseId(e.target.value)}>
+              <Select value={caseId} onChange={(e) => setCaseId(e.target.value)}>
                 <option value="">Todo el despacho</option>
                 {cases.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
-              </select>
+              </Select>
             </label>
           </div>
           <div className="chat-thread grow">

@@ -487,3 +487,113 @@ button.kpi:hover { border-color: var(--gold); transform: translateY(-1px); }
   .head-actions { width: 100%; }
   .head-actions .btn { flex: 1; justify-content: center; }
 }
+
+/* ---------- acabado editorial: menos degradado, más papel y tinta ---------- */
+body { background: var(--paper); }
+.card, .kpi, .client-card { border-radius: 14px; box-shadow: 0 1px 2px rgba(16,28,51,.04), 0 14px 34px -26px rgba(16,28,51,.45); }
+.btn-gold { background: var(--gold); }
+.btn-gold:hover { background: #d0aa64; filter: none; }
+.sidebar { background: var(--ink); }
+.sidebar nav button.active { background: rgba(198,161,91,.16); box-shadow: inset 3px 0 0 var(--gold); border-radius: 0 11px 11px 0; }
+.login-brand { background: var(--ink); }
+.ai-hero { background: var(--ink-2); border-left: 4px solid var(--gold); border-radius: 14px; box-shadow: none; }
+.bar { background: var(--ink-3); }
+.bar-col:last-child .bar { background: var(--gold); }
+.prob-bar span { background: var(--green); }
+.global-search { background: var(--card); backdrop-filter: none; }
+.kanban-col { background: #f1ecdf; border: 1px solid var(--line); }
+h2 { letter-spacing: -.015em; }
+.field input, .field textarea, .note-form input, .note-form textarea, .hours-form input {
+  border-color: #d8cfb8; border-radius: 10px; background: #fff;
+}
+.field input:focus, .field textarea:focus, .search-box:focus-within {
+  border-color: var(--gold-dark); box-shadow: 0 0 0 3px rgba(198,161,91,.18);
+}
+
+/* ---------- select y fecha propios ---------- */
+.picker-wrap { position: relative; display: block; width: 100%; }
+.toolbar .picker-wrap, .chat-context .picker-wrap, .note-row .picker-wrap { width: auto; }
+.note-row .picker-wrap { width: 170px; flex: none; }
+.status-select { width: auto; }
+.picker-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  border: 1px solid #d8cfb8; border-radius: 10px; padding: 10px 12px; background: #fff;
+  color: var(--text); font-size: 15px; text-align: left; transition: border-color .15s ease, box-shadow .15s ease;
+}
+.picker-btn:hover { border-color: var(--gold); }
+.picker-btn.open, .picker-btn:focus-visible {
+  border-color: var(--gold-dark); box-shadow: 0 0 0 3px rgba(198,161,91,.18); outline: none;
+}
+.picker-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker-value.placeholder { color: var(--muted); }
+.picker-chevron { color: var(--gold-dark); flex: none; transition: transform .18s ease; }
+.picker-btn.open .picker-chevron { transform: rotate(180deg); }
+.picker-pop {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 75; min-width: 100%;
+  background: #fffdf8; border: 1px solid #ddd2ba; border-radius: 13px; padding: 6px;
+  box-shadow: 0 24px 48px -18px rgba(16,28,51,.45), 0 2px 8px rgba(16,28,51,.08);
+  display: grid; gap: 2px; animation: pop-in .16s ease; max-height: 320px; overflow-y: auto;
+}
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } }
+.picker-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%;
+  background: none; border: none; padding: 9px 11px; border-radius: 9px; font-size: 14.5px;
+  color: var(--text); text-align: left; white-space: nowrap;
+}
+.picker-option:hover { background: #f6efdd; }
+.picker-option.selected { background: var(--gold-soft); font-weight: 700; color: var(--ink-2); }
+.picker-option svg { color: var(--gold-dark); flex: none; }
+.toolbar .picker-btn, .chat-context .picker-btn { padding: 11px 13px; }
+.status-select .picker-btn { font-weight: 700; border-color: var(--gold); background: #fbf5e6; }
+
+.calendar-pop { width: 302px; max-width: min(92vw, 302px); padding: 14px; gap: 8px; overflow: visible; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; }
+.cal-head strong { font-family: var(--serif); font-size: 17px; text-transform: capitalize; }
+.cal-head strong em { font-style: normal; color: var(--muted); font-family: var(--sans); font-size: 13.5px; font-weight: 600; }
+.cal-nav { display: inline-flex; gap: 4px; }
+.cal-nav button {
+  background: none; border: 1px solid var(--line); border-radius: 8px; padding: 5px;
+  display: inline-flex; color: var(--muted);
+}
+.cal-nav button:hover { border-color: var(--gold); color: var(--text); background: #f6efdd; }
+.cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+.cal-weekdays em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--gold-dark); padding: 3px 0; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal-day {
+  background: none; border: none; border-radius: 9px; padding: 8px 0; font-size: 13.5px;
+  color: var(--text); font-variant-numeric: tabular-nums;
+}
+.cal-day:hover { background: #f6efdd; }
+.cal-day.other { color: #b9b2a0; }
+.cal-day.weekend { color: #a08c5f; }
+.cal-day.other.weekend { color: #c9c0aa; }
+.cal-day.today { box-shadow: inset 0 0 0 1.5px var(--gold); font-weight: 700; }
+.cal-day.selected { background: var(--ink-2); color: #f7f1e1; font-weight: 700; }
+.cal-day.selected:hover { background: var(--ink-3); }
+.cal-foot { display: flex; justify-content: space-between; border-top: 1px solid #f0e9d8; padding-top: 9px; }
+
+/* ---------- compositor de mensajes ---------- */
+.composer {
+  display: grid; gap: 0; border: 1px solid #d8cfb8; border-radius: 15px; background: #fff;
+  overflow: hidden; transition: border-color .15s ease, box-shadow .15s ease;
+}
+.composer:focus-within { border-color: var(--gold-dark); box-shadow: 0 0 0 3px rgba(198,161,91,.16); }
+.composer-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 9px 11px; background: #fbf7ec; border-bottom: 1px solid #f0e6cf;
+}
+.composer-hint { font-size: 12.5px; color: var(--muted); font-weight: 550; }
+.composer textarea {
+  border: none; border-radius: 0; padding: 15px 16px; resize: vertical; outline: none;
+  background: #fff; line-height: 1.6; font-size: 15px; min-height: 92px;
+}
+.composer textarea:focus { box-shadow: none; }
+.composer-actions {
+  display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 11px; border-top: 1px solid #f0e9d8;
+}
+@media (max-width: 540px) {
+  .note-row .picker-wrap { width: 100%; }
+  .composer-actions .btn { flex: 1; justify-content: center; }
+  .composer-hint { display: none; }
+}

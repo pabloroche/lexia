@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ShieldAlert, ShieldCheck, Sparkles } from 'lucide-react';
 import { get, post, put, uploadDocument } from './api.js';
-import { AREAS, Field, Modal, fmtDate } from './ui.jsx';
+import { AREAS, DateInput, Field, Modal, Select, fmtDate } from './ui.jsx';
 
 function useClientsCases() {
   const [clients, setClients] = useState([]);
@@ -44,17 +44,17 @@ export function ClientForm({ initial, onClose, onSaved, toast }) {
           <input required value={form.name} onChange={set('name')} placeholder="Ej.: Elena Prieto García" autoFocus />
         </Field>
         <Field label="Tipo">
-          <select value={form.type} onChange={set('type')}>
+          <Select value={form.type} onChange={set('type')}>
             <option value="persona">Persona</option>
             <option value="empresa">Empresa</option>
-          </select>
+          </Select>
         </Field>
         <Field label="Estado">
-          <select value={form.status} onChange={set('status')}>
+          <Select value={form.status} onChange={set('status')}>
             <option value="activo">Activo</option>
             <option value="potencial">Potencial</option>
             <option value="archivado">Archivado</option>
-          </select>
+          </Select>
         </Field>
         <Field label="DNI / CIF"><input value={form.nif || ''} onChange={set('nif')} placeholder="00000000X" /></Field>
         <Field label="Teléfono"><input value={form.phone || ''} onChange={set('phone')} placeholder="600 000 000" /></Field>
@@ -118,25 +118,25 @@ export function CaseForm({ initial, clientId, onClose, onSaved, toast }) {
     <Modal title={initial?.id ? 'Editar expediente' : 'Nuevo expediente'} onClose={onClose} wide>
       <form onSubmit={submit} className="form-grid">
         <Field label="Cliente *">
-          <select required value={form.client_id} onChange={set('client_id')}>
+          <Select required value={form.client_id} onChange={set('client_id')}>
             <option value="">Selecciona…</option>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="Materia">
-          <select value={form.area} onChange={set('area')}>{AREAS.map((a) => <option key={a}>{a}</option>)}</select>
+          <Select value={form.area} onChange={set('area')}>{AREAS.map((a) => <option key={a}>{a}</option>)}</Select>
         </Field>
         <Field label="Asunto *" span><input required value={form.title} onChange={set('title')} placeholder="Ej.: Despido improcedente — reclamación" autoFocus /></Field>
         <Field label="Estado">
-          <select value={form.status} onChange={set('status')}>
+          <Select value={form.status} onChange={set('status')}>
             <option value="abierto">Abierto</option><option value="en_tramite">En trámite</option>
             <option value="esperando">Esperando</option><option value="cerrado">Cerrado</option>
-          </select>
+          </Select>
         </Field>
         <Field label="Prioridad">
-          <select value={form.priority} onChange={set('priority')}>
+          <Select value={form.priority} onChange={set('priority')}>
             <option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option>
-          </select>
+          </Select>
         </Field>
         <Field label="Órgano judicial"><input value={form.court || ''} onChange={set('court')} placeholder="Juzgado de lo Social nº 3 de Sevilla" /></Field>
         <Field label="Nº autos"><input value={form.autos || ''} onChange={set('autos')} placeholder="123/2026" /></Field>
@@ -172,17 +172,17 @@ export function DeadlineForm({ caseId, onClose, onSaved, toast }) {
     <Modal title="Nuevo plazo / cita" onClose={onClose}>
       <form onSubmit={submit} className="form-grid">
         <Field label="Expediente" span>
-          <select value={form.case_id} onChange={set('case_id')}>
+          <Select value={form.case_id} onChange={set('case_id')}>
             {cases.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="Qué vence *" span><input required value={form.title} onChange={set('title')} placeholder="Ej.: Presentar demanda / Audiencia previa" autoFocus /></Field>
-        <Field label="Fecha *"><input required type="date" value={form.due_date} onChange={set('due_date')} /></Field>
+        <Field label="Fecha *"><DateInput required  value={form.due_date} onChange={set('due_date')} /></Field>
         <Field label="Tipo">
-          <select value={form.type} onChange={set('type')}>
+          <Select value={form.type} onChange={set('type')}>
             <option value="procesal">Plazo procesal</option><option value="vista">Vista</option>
             <option value="reunion">Reunión</option><option value="vencimiento">Vencimiento</option>
-          </select>
+          </Select>
         </Field>
         <Field label="Notas" span><textarea rows={2} value={form.notes} onChange={set('notes')} /></Field>
         <div className="form-actions field-span">
@@ -211,16 +211,16 @@ export function TaskForm({ caseId, clientId, onClose, onSaved, toast }) {
       <form onSubmit={submit} className="form-grid">
         <Field label="Tarea *" span><input required value={form.title} onChange={set('title')} placeholder="Ej.: Pedir las tres últimas nóminas" autoFocus /></Field>
         <Field label="Expediente" span>
-          <select value={form.case_id} onChange={set('case_id')}>
+          <Select value={form.case_id} onChange={set('case_id')}>
             <option value="">Sin expediente</option>
             {cases.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
-          </select>
+          </Select>
         </Field>
-        <Field label="Fecha"><input type="date" value={form.due_date} onChange={set('due_date')} /></Field>
+        <Field label="Fecha"><DateInput  value={form.due_date} onChange={set('due_date')} /></Field>
         <Field label="Prioridad">
-          <select value={form.priority} onChange={set('priority')}>
+          <Select value={form.priority} onChange={set('priority')}>
             <option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option>
-          </select>
+          </Select>
         </Field>
         <Field label="Responsable" span><input value={form.assignee} onChange={set('assignee')} /></Field>
         <div className="form-actions field-span">
@@ -251,27 +251,27 @@ export function InvoiceForm({ clientId, caseId, onClose, onSaved, toast }) {
     <Modal title="Nueva factura" onClose={onClose}>
       <form onSubmit={submit} className="form-grid">
         <Field label="Cliente" span>
-          <select value={form.client_id} onChange={set('client_id')}>
+          <Select value={form.client_id} onChange={set('client_id')}>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="Expediente" span>
-          <select value={form.case_id} onChange={set('case_id')}>
+          <Select value={form.case_id} onChange={set('case_id')}>
             <option value="">Sin expediente</option>
             {cases.filter((c) => !form.client_id || c.client_id === form.client_id).map((c) => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="Concepto *" span><input required value={form.concept} onChange={set('concept')} placeholder="Ej.: Honorarios — demanda y audiencia previa" autoFocus /></Field>
         <Field label="Base (€) *"><input required type="number" min="0" step="any" value={form.base} onChange={set('base')} /></Field>
         <Field label="Estado">
-          <select value={form.status} onChange={set('status')}>
+          <Select value={form.status} onChange={set('status')}>
             <option value="borrador">Borrador</option><option value="emitida">Emitida</option><option value="cobrada">Cobrada</option>
-          </select>
+          </Select>
         </Field>
         <Field label="IVA (%)"><input type="number" value={form.vat_rate} onChange={set('vat_rate')} /></Field>
         <Field label="IRPF (%)"><input type="number" value={form.irpf_rate} onChange={set('irpf_rate')} /></Field>
-        <Field label="Emisión"><input type="date" value={form.issued_at} onChange={set('issued_at')} /></Field>
-        <Field label="Vencimiento"><input type="date" value={form.due_at} onChange={set('due_at')} /></Field>
+        <Field label="Emisión"><DateInput  value={form.issued_at} onChange={set('issued_at')} /></Field>
+        <Field label="Vencimiento"><DateInput  value={form.due_at} onChange={set('due_at')} /></Field>
         <p className="invoice-total field-span">Total a cobrar: <strong>{total.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}</strong></p>
         <div className="form-actions field-span">
           <button type="button" className="btn btn-ghost" onClick={onClose}>Cancelar</button>
@@ -348,21 +348,21 @@ export function UploadForm({ clientId, caseId, onClose, onSaved, toast }) {
           <input required type="file" onChange={(e) => setFile(e.target.files[0])} />
         </Field>
         <Field label="Cliente">
-          <select value={form.client_id} onChange={set('client_id')}>
+          <Select value={form.client_id} onChange={set('client_id')}>
             <option value="">Sin cliente</option>
             {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="Expediente">
-          <select value={form.case_id} onChange={set('case_id')}>
+          <Select value={form.case_id} onChange={set('case_id')}>
             <option value="">Sin expediente</option>
             {cases.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="Categoría">
-          <select value={form.category} onChange={set('category')}>
+          <Select value={form.category} onChange={set('category')}>
             {['General', 'Demanda', 'Notificación', 'Contrato', 'Prueba', 'Escrito', 'Factura', 'Identificación'].map((c) => <option key={c}>{c}</option>)}
-          </select>
+          </Select>
         </Field>
         <label className="check-field">
           <input type="checkbox" checked={form.visible_client} onChange={(e) => setForm({ ...form, visible_client: e.target.checked })} />

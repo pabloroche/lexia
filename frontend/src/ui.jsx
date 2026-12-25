@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 export const fmtEUR = (n) =>
   new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Number(n) || 0);
@@ -182,4 +182,128 @@ export function useToast() {
     return () => clearTimeout(t);
   }, [toast]);
   return [toast, setToast];
+}
+
+// ---------- Select propio (sin desplegable nativo) ----------
+export function Select({ value, onChange, children, className = '', ...rest }) {
+  const [open, setOpen] = useState(false);
+  const ref = React.useRef(null);
+  const options = React.Children.toArray(children)
+    .filter((c) => React.isValidElement(c))
+    .map((c) => ({
+      value: c.props.value !== undefined ? String(c.props.value) : String(c.props.children),
+      label: c.props.children,
+    }));
+  const current = options.find((o) => o.value === String(value ?? '')) || options[0];
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const esc = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
+  }, [open]);
+
+  return (
+    <span className={`picker-wrap ${className}`} ref={ref}>
+      <button
+        type="button" className={`picker-btn ${open ? 'open' : ''}`}
+        onClick={() => setOpen(!open)} aria-haspopup="listbox" aria-expanded={open}
+        aria-label={rest['aria-label']}
+      >
+        <span className="picker-value">{current ? current.label : 'Seleccionar'}</span>
+        <ChevronDown size={16} className="picker-chevron" />
+      </button>
+      {open && (
+        <span className="picker-pop" role="listbox">
+          {options.map((o) => (
+            <button
+              type="button" key={o.value} role="option" aria-selected={o.value === String(value ?? '')}
+              className={`picker-option ${o.value === String(value ?? '') ? 'selected' : ''}`}
+              onClick={() => { onChange({ target: { value: o.value } }); setOpen(false); }}
+            >
+              <span>{o.label}</span>
+              {o.value === String(value ?? '') && <Check size={15} />}
+            </button>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
+
+// ---------- Selector de fecha propio ----------
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export function DateInput({ value, onChange, required }) {
+  const [open, setOpen] = useState(false);
+  const ref = React.useRef(null);
+  const selected = value ? new Date(`${String(value).slice(0, 10)}T12:00:00`) : null;
+  const [cursor, setCursor] = useState(() => {
+    const base = selected && !Number.isNaN(selected.getTime()) ? selected : new Date();
+    return new Date(base.getFullYear(), base.getMonth(), 1);
+  });
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const esc = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc); };
+  }, [open]);
+
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
+  const startOffset = (first.getDay() + 6) % 7; // lunes primero
+  const gridStart = new Date(first); gridStart.setDate(1 - startOffset);
+  const days = Array.from({ length: 42 }, (_, i) => {
+    const d = new Date(gridStart); d.setDate(gridStart.getDate() + i); return d;
+  });
+  const pick = (d) => { onChange({ target: { value: isoOf(d) } }); setOpen(false); };
+
+  return (
+    <span className="picker-wrap" ref={ref}>
+      <button type="button" className={`picker-btn ${open ? 'open' : ''}`} onClick={() => setOpen(!open)} aria-haspopup="dialog" aria-expanded={open}>
+        <span className={`picker-value ${value ? '' : 'placeholder'}`}>
+          {value ? fmtDate(value) : 'Elegir fecha'}
+        </span>
+        <Calendar size={16} className="picker-chevron" />
+      </button>
+      {open && (
+        <span className="picker-pop calendar-pop" role="dialog" aria-label="Elegir fecha">
+          <span className="cal-head">
+            <strong>{MONTHS[cursor.getMonth()]} <em>{cursor.getFullYear()}</em></strong>
+            <span className="cal-nav">
+              <button type="button" aria-label="Mes anterior" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}><ChevronLeft size={16} /></button>
+              <button type="button" aria-label="Mes siguiente" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}><ChevronRight size={16} /></button>
+            </span>
+          </span>
+          <span className="cal-weekdays">{['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => <em key={d}>{d}</em>)}</span>
+          <span className="cal-grid">
+            {days.map((d) => {
+              const inMonth = d.getMonth() === cursor.getMonth();
+              const isSel = value && isoOf(d) === String(value).slice(0, 10);
+              const isToday = isoOf(d) === isoOf(today);
+              const weekend = d.getDay() === 0 || d.getDay() === 6;
+              return (
+                <button
+                  type="button" key={isoOf(d)} onClick={() => pick(d)}
+                  className={`cal-day ${inMonth ? '' : 'other'} ${weekend ? 'weekend' : ''} ${isSel ? 'selected' : ''} ${isToday ? 'today' : ''}`}
+                >
+                  {d.getDate()}
+                </button>
+              );
+            })}
+          </span>
+          <span className="cal-foot">
+            {!required && <button type="button" className="link-btn" onClick={() => { onChange({ target: { value: '' } }); setOpen(false); }}>Borrar</button>}
+            <button type="button" className="link-btn" onClick={() => pick(today)}>Hoy</button>
+          </span>
+        </span>
+      )}
+    </span>
+  );
 }

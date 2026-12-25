@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { del, download, get } from './api.js';
 import {
-  Avatar, Badge, CASE_STATUS, CLIENT_STATUS, Empty, INVOICE_STATUS, Loading,
+  Avatar, Badge, CASE_STATUS, CLIENT_STATUS, Empty, INVOICE_STATUS, Loading, Select,
   dueLabel, dueTone, fmtDate, fmtDateTime, fmtEUR,
 } from './ui.jsx';
 import { CaseForm, ClientForm, UploadForm } from './forms.jsx';
@@ -170,10 +170,10 @@ export function Clients({ go, toast }) {
       </header>
       <div className="toolbar">
         <label className="search-box"><Search size={16} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por nombre, correo, teléfono, DNI…" /></label>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Estado">
+        <Select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Estado">
           <option value="">Todos</option><option value="activo">Activos</option>
           <option value="potencial">Potenciales</option><option value="archivado">Archivados</option>
-        </select>
+        </Select>
       </div>
       {!items ? <Loading /> : items.length === 0 ? (
         <Empty icon={<Users size={28} />} title="Sin clientes con ese criterio" text="Prueba otra búsqueda o crea el primer cliente." />

@@ -6,7 +6,7 @@ import {
 import { aiHeaders, del, download, get, post, put } from './api.js';
 import { getAnonymize } from './api.js';
 import {
-  AREAS, Avatar, Badge, CASE_STATUS, Empty, Field, INVOICE_STATUS, Loading, MiniMarkdown, Modal,
+  AREAS, Avatar, Badge, CASE_STATUS, Empty, Field, INVOICE_STATUS, Loading, MiniMarkdown, Modal, Select,
   PRIORITY, dueLabel, dueTone, fmtDate, fmtDateTime, fmtEUR, fmtEUR2,
 } from './ui.jsx';
 import { CaseForm, DeadlineForm, InvoiceForm, TaskForm, UploadForm } from './forms.jsx';
@@ -41,10 +41,10 @@ export function Cases({ go, toast }) {
       </header>
       <div className="toolbar">
         <label className="search-box"><Search size={16} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por código, asunto, cliente, contrario…" /></label>
-        <select value={area} onChange={(e) => setArea(e.target.value)} aria-label="Materia">
+        <Select value={area} onChange={(e) => setArea(e.target.value)} aria-label="Materia">
           <option value="">Todas las materias</option>
           {AREAS.map((a) => <option key={a}>{a}</option>)}
-        </select>
+        </Select>
         <div className="segmented">
           <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}><List size={15} /> Lista</button>
           <button className={view === 'board' ? 'active' : ''} onClick={() => setView('board')}><LayoutGrid size={15} /> Tablero</button>
@@ -184,9 +184,9 @@ export function CaseDetail({ id, go, toast }) {
             {c.court ? ` · ${c.court}` : ''}{c.autos ? ` · ${c.autos}` : ''}
           </p>
         </div>
-        <select value={c.status} onChange={(e) => changeStatus(e.target.value)} aria-label="Estado del expediente" className="status-select">
+        <Select value={c.status} onChange={(e) => changeStatus(e.target.value)} aria-label="Estado del expediente" className="status-select">
           {Object.entries(CASE_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-        </select>
+        </Select>
         <div className="detail-actions">
           <button className="btn btn-gold" onClick={() => go('ai', null, { caseId: id, question: `Resume el expediente ${c.code} y dime qué falta` })}>
             <Sparkles size={15} /> Preguntar a la IA
@@ -209,9 +209,9 @@ export function CaseDetail({ id, go, toast }) {
             <div className="card-head"><h3>Bitácora</h3></div>
             <form onSubmit={addNote} className="note-form">
               <div className="note-row">
-                <select value={note.type} onChange={(e) => setNote({ ...note, type: e.target.value })} aria-label="Tipo de actuación">
+                <Select value={note.type} onChange={(e) => setNote({ ...note, type: e.target.value })} aria-label="Tipo de actuación">
                   {Object.entries(EVENT_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                </select>
+                </Select>
                 <input required value={note.title} onChange={(e) => setNote({ ...note, title: e.target.value })} placeholder="Ej.: Llamada con la clienta — confirma la vista" />
               </div>
               <textarea rows={2} value={note.body} onChange={(e) => setNote({ ...note, body: e.target.value })} placeholder="Detalle (opcional). Lo interno nunca sale del despacho." />
