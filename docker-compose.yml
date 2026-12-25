@@ -1,0 +1,44 @@
+# Lexia con arquitectura separada: frontend (nginx) + backend (Express) + Postgres.
+# Uso:  docker compose up --build   →  http://localhost:8080
+# Cambia JWT_SECRET y la contraseña de Postgres antes de cualquier despliegue real.
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      PORT: 3001
+      DATA_DIR: /app/data
+      JWT_SECRET: ${JWT_SECRET:-cambia-este-secreto-en-produccion}
+      DATABASE_URL: postgres://lexia:${POSTGRES_PASSWORD:-lexia}@db:5432/lexia
+    volumes:
+      - lexia-uploads:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: lexia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lexia}
+      POSTGRES_DB: lexia
+    volumes:
+      - lexia-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lexia -d lexia"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  lexia-uploads:
+  lexia-db:
